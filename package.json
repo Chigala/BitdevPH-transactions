@@ -1,0 +1,48 @@
+{
+  "name": "bitdev-transactions",
+  "version": "1.0.0",
+  "description": "A clean, secure Bitcoin CLI tool for sending and receiving Bitcoin transactions",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "bitdev": "./bin/bitdev"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.tsx",
+    "start": "node dist/index.js",
+    "watch": "nodemon --exec tsx src/index.tsx"
+  },
+  "keywords": [
+    "bitcoin",
+    "cryptocurrency",
+    "cli",
+    "wallet",
+    "transactions",
+    "testnet",
+    "mainnet"
+  ],
+  "author": "",
+  "license": "MIT",
+  "packageManager": "pnpm@10.15.0",
+  "dependencies": {
+    "@bitcoinerlab/secp256k1": "^1.2.0",
+    "@types/react": "^19.1.14",
+    "bip32": "5.0.0-rc.0",
+    "bip39": "^3.1.0",
+    "bitcoinjs-lib": "^6.1.7",
+    "buffer": "^6.0.3",
+    "commander": "^14.0.1",
+    "ecpair": "^3.0.0",
+    "ink": "^6.3.1",
+    "ink-text-input": "^6.0.0",
+    "react": "^19.1.1",
+    "tiny-secp256k1": "^2.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.5.2",
+    "nodemon": "^3.1.10",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.2"
+  }
+}
