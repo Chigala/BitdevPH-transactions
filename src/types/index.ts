@@ -7,6 +7,7 @@ export interface WalletInfo {
   privateKey: string;
   publicKey: string;
   balance?: number;
+  pendingBalance?: number;
 }
 
 export interface AppState {

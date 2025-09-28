@@ -93,11 +93,13 @@ export function WalletSetup({ network, onWalletCreated, onError }: Props) {
       
       // Try to fetch balance, but don't fail wallet creation if it times out
       try {
-        const balance = await wallet.getBalance(walletInfo.address);
-        walletInfo.balance = balance;
+        const balanceData = await wallet.getBalance(walletInfo.address);
+        walletInfo.balance = balanceData.confirmed;
+        walletInfo.pendingBalance = balanceData.pending;
       } catch (balanceError) {
         console.warn('Balance fetch failed, setting to 0:', balanceError);
         walletInfo.balance = 0; // Default to 0 if balance fetch fails
+        walletInfo.pendingBalance = 0;
         
         // Show a brief notification about balance delay
         setTimeout(() => {
@@ -135,11 +137,13 @@ export function WalletSetup({ network, onWalletCreated, onError }: Props) {
       
       // Try to fetch balance, but don't fail wallet creation if it times out
       try {
-        const balance = await wallet.getBalance(walletInfo.address);
-        walletInfo.balance = balance;
+        const balanceData = await wallet.getBalance(walletInfo.address);
+        walletInfo.balance = balanceData.confirmed;
+        walletInfo.pendingBalance = balanceData.pending;
       } catch (balanceError) {
         console.warn('Balance fetch failed, setting to 0:', balanceError);
         walletInfo.balance = 0; // Default to 0 if balance fetch fails
+        walletInfo.pendingBalance = 0;
       }
       
       onWalletCreated(walletInfo);

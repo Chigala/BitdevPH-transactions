@@ -184,7 +184,9 @@ export class BitcoinWallet {
 
     estimatedSize = this.estimateTransactionSize(selectedUtxos.length, 2);
     estimatedFee = Math.ceil(estimatedSize * feeRate);
+    console.log('this is the estimatedFee:', estimatedFee);
     const change = totalValue - amount - estimatedFee;
+    console.log('this is the change:', change);
 
     const minChangeAmount = 546; // dust limit
     const hasChange = change >= minChangeAmount;
@@ -318,7 +320,7 @@ export class BitcoinWallet {
       : 'https://mempool.space/api';
   }
 
-  async getBalance(address: string): Promise<number> {
+  async getBalance(address: string): Promise<{ confirmed: number; pending: number }> {
     const isTestnet = this.networkConfig.name === 'testnet';
     const baseUrl = this.getApiEndpoint(isTestnet);
 
@@ -326,12 +328,15 @@ export class BitcoinWallet {
       const response = await this.apiRequest(`${baseUrl}/address/${address}`);
       const data = await response.json();
       
-      if (!data.chain_stats) {
-        return 0;
-      }
+      const confirmed = data.chain_stats 
+        ? Math.max(0, (data.chain_stats.funded_txo_sum || 0) - (data.chain_stats.spent_txo_sum || 0))
+        : 0;
       
-      const balance = (data.chain_stats.funded_txo_sum || 0) - (data.chain_stats.spent_txo_sum || 0);
-      return Math.max(0, balance);
+      const pending = data.mempool_stats 
+        ? Math.max(0, (data.mempool_stats.funded_txo_sum || 0) - (data.mempool_stats.spent_txo_sum || 0))
+        : 0;
+      
+      return { confirmed, pending };
     } catch (error) {
       throw new Error(`Failed to fetch balance: ${error instanceof Error ? error.message : 'Network error'}`);
     }

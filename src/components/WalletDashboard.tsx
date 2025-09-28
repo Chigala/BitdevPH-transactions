@@ -17,6 +17,7 @@ export function WalletDashboard({ wallet, network, onLogout, onError }: Props) {
   const [amount, setAmount] = useState('');
   const [currentInput, setCurrentInput] = useState<'address' | 'amount'>('address');
   const [balance, setBalance] = useState(wallet.balance || 0);
+  const [pendingBalance, setPendingBalance] = useState(wallet.pendingBalance || 0);
   const [isRefreshingBalance, setIsRefreshingBalance] = useState(false);
 
   const bitcoinWallet = new BitcoinWallet(network);
@@ -24,8 +25,9 @@ export function WalletDashboard({ wallet, network, onLogout, onError }: Props) {
   useEffect(() => {
     const refreshBalance = async () => {
       try {
-        const newBalance = await bitcoinWallet.getBalance(wallet.address);
-        setBalance(newBalance);
+        const balanceData = await bitcoinWallet.getBalance(wallet.address);
+        setBalance(balanceData.confirmed);
+        setPendingBalance(balanceData.pending);
       } catch (error) {
         onError('Failed to refresh balance');
       }
@@ -57,8 +59,9 @@ export function WalletDashboard({ wallet, network, onLogout, onError }: Props) {
   const refreshBalance = async () => {
     setIsRefreshingBalance(true);
     try {
-      const newBalance = await bitcoinWallet.getBalance(wallet.address);
-      setBalance(newBalance);
+      const balanceData = await bitcoinWallet.getBalance(wallet.address);
+      setBalance(balanceData.confirmed);
+      setPendingBalance(balanceData.pending);
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Unknown error';
       
@@ -93,8 +96,9 @@ export function WalletDashboard({ wallet, network, onLogout, onError }: Props) {
       return;
     }
 
+    const totalBalance = balance + pendingBalance;
     if (amountSats > balance) {
-      onError(`❌ Insufficient balance - you have ${balance.toLocaleString()} sats, trying to send ${amountSats.toLocaleString()} sats`);
+      onError(`❌ Insufficient confirmed balance - you have ${balance.toLocaleString()} confirmed sats (${pendingBalance.toLocaleString()} pending), trying to send ${amountSats.toLocaleString()} sats`);
       return;
     }
 
@@ -115,7 +119,7 @@ export function WalletDashboard({ wallet, network, onLogout, onError }: Props) {
         wallet.privateKey,
         toAddress,
         amountSats,
-        10 // 10 sat/vB fee rate
+        10 
       );
       
       const txid = await bitcoinWallet.broadcastTransaction(txHex);
@@ -157,7 +161,9 @@ export function WalletDashboard({ wallet, network, onLogout, onError }: Props) {
         </Text>
         <Newline />
         <Text>Address: {wallet.address}</Text>
-        <Text>Balance: {balance.toLocaleString()} sats</Text>
+        <Text>Confirmed: {balance.toLocaleString()} sats</Text>
+        {pendingBalance > 0 && <Text color="yellow">Pending: +{pendingBalance.toLocaleString()} sats</Text>}
+        <Text>Total: {(balance + pendingBalance).toLocaleString()} sats</Text>
         <Newline />
         
         {currentInput === 'address' ? (
@@ -206,11 +212,17 @@ export function WalletDashboard({ wallet, network, onLogout, onError }: Props) {
         <Text>{wallet.address}</Text>
         <Newline />
         <Text color="yellow">Balance:</Text>
-        <Box>
-          <Text>{balance.toLocaleString()} satoshis</Text>
-          {isRefreshingBalance && <Text color="yellow"> 🔄</Text>}
+        <Box flexDirection="column">
+          <Box>
+            <Text color="green">Confirmed: {balance.toLocaleString()} sats</Text>
+            {isRefreshingBalance && <Text color="yellow"> 🔄</Text>}
+          </Box>
+          {pendingBalance > 0 && (
+            <Text color="yellow">Pending: +{pendingBalance.toLocaleString()} sats ⏳</Text>
+          )}
+          <Text bold>Total: {(balance + pendingBalance).toLocaleString()} sats</Text>
+          <Text dimColor>({((balance + pendingBalance) / 100000000).toFixed(8)} {network.name === 'testnet' ? 'tBTC' : 'BTC'})</Text>
         </Box>
-        <Text dimColor>({(balance / 100000000).toFixed(8)} {network.name === 'testnet' ? 'tBTC' : 'BTC'})</Text>
       </Box>
       <Newline />
       <Text color="cyan">Actions:</Text>
